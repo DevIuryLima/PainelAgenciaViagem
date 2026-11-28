@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Guichê - Sem Fronteiras</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --secondary: #00a8e8;
+            --accent: #ff9f1c;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 760px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-chamar {
+            background: #16a34a;
+            color: white;
+            font-size: 1.3rem;
+        }
+
+        .btn-repetir {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-normal {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-pref {
+            background: #7c3aed;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #dc2626;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .status-box {
+            background: #e0f2fe;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .status-box span {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .fila-lista {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .fila-lista li {
+            padding: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .badge-pref {
+            background: #ede9fe;
+            color: #7c3aed;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .badge-norm {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .config-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 760px) {
+            .config-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-toggle {
+            background: #1e293b;
+            color: white;
+            margin-bottom: 0;
+        }
+
+        .btn-toggle.ativo {
+            background: var(--secondary);
+            color: #0f172a;
+        }
+
+        .btn-som.ativo {
+            background: #16a34a;
+            color: white;
+        }
+
+        .status-painel {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>🖥️ Controle do Atendente</h1>
+            <p>Agência Sem Fronteiras</p>
+        </div>
+        <div>
+            <a href="painel-cliente.html" target="_blank" style="color: white; background: rgba(255,255,255,0.2); padding: 10px 15px; border-radius: 8px; text-decoration: none; font-weight: bold;">Abrir Tela do Cliente ↗</a>
+        </div>
+    </header>
+
+    <div class="grid">
+        <!-- Coluna 1: Operação do Guichê -->
+        <div class="card">
+            <h2>1. Atendimento no Guichê</h2>
+
+            <div class="form-group">
+                <label for="select-guiche">Seu Guichê de Atendimento:</label>
+                <select id="select-guiche">
+                    <option value="01">Guichê 01 - Pacotes Nacionais</option>
+                    <option value="02">Guichê 02 - Pacotes Internacionais</option>
+                    <option value="03">Guichê 03 - Cruzeiros e Câmbio</option>
+                    <option value="04">Guichê 04 - Atendimento Preferencial</option>
+                </select>
+            </div>
+
+            <div class="status-box">
+                <small>SENHA EM ATENDIMENTO</small>
+                <span id="senha-em-atendimento">---</span>
+            </div>
+
+            <button class="btn btn-chamar" onclick="chamarProxima()">📢 Chamar Próxima Senha</button>
+            <button class="btn btn-repetir" onclick="repetirChamada()">🔔 Repetir Chamada Atual</button>
+        </div>
+
+        <!-- Coluna 2: Simulador de Totem / Fila -->
+        <div class="card">
+            <h2>2. Fila de Espera (Totem)</h2>
+            <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 15px;">Simule a retirada de senhas pelos clientes na recepção:</p>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-normal" onclick="gerarSenha('Normal')">+ Senha Normal (N)</button>
+                <button class="btn btn-pref" onclick="gerarSenha('Preferencial')">+ Preferencial (P)</button>
+            </div>
+
+            <h3 style="font-size: 1rem; margin: 15px 0 8px 0;">Aguardando na Fila (<span id="qtd-fila">0</span>):</h3>
+            <ul class="fila-lista" id="lista-fila">
+                <li style="color: #94a3b8; text-align: center;">Nenhuma senha na fila</li>
+            </ul>
+
+            <button class="btn btn-reset" onclick="resetarSistema()">🗑️ Zerar Contadores do Dia</button>
+        </div>
+    </div>
+
+    <!-- Controle Remoto do Painel do Cliente -->
+    <div class="card">
+        <h2>3. Controle do Painel do Cliente</h2>
+
+        <div class="form-group">
+            <label for="select-video">Vídeo em Exibição na Tela do Cliente:</label>
+            <select id="select-video" onchange="alterarVideoCliente(this.value)"></select>
+        </div>
+
+        <div class="config-row">
+            <button id="btn-ctrl-som" class="btn btn-toggle btn-som" onclick="alternarSomCliente()">🔊 Ativar Som no Cliente</button>
+            <button id="btn-ctrl-tema" class="btn btn-toggle" onclick="alternarTemaCliente()">🌙 Ativar Modo Escuro no Cliente</button>
+            <button id="btn-ctrl-idioma" class="btn btn-toggle" onclick="alternarIdiomaCliente()">🇺🇸 Mudar Texto para Inglês</button>
+        </div>
+
+        <p class="status-painel" id="resumo-estado-cliente">Estado atual do cliente: Som Desativado | Tema Claro | Idioma Português</p>
+    </div>
+</div>
+
+<script>
+    // Mantenha esta lista alinhada com os vídeos do painel-cliente.html
+    const opcoesVideos = [
+        "1. Paris (paris.mp4)",
+        "2. Maldivas (maldivas.mp4)",
+        "3. Japão (japao.mp4)"
+    ];
+
+    let estado = JSON.parse(localStorage.getItem('agencia_painel')) || {
+        contNormal: 0,
+        contPref: 0,
+        fila: [],
+        atual: null,
+        historico: [],
+        tema: 'light',
+        idioma: 'pt',
+        somAtivo: false,
+        videoIndex: 0,
+        timestamp: Date.now()
+    };
+
+    estado.tema = estado.tema || 'light';
+    estado.idioma = estado.idioma || 'pt';
+    estado.somAtivo = Boolean(estado.somAtivo);
+    estado.videoIndex = typeof estado.videoIndex === 'number' ? estado.videoIndex : 0;
+
+    const selectVideo = document.getElementById('select-video');
+    opcoesVideos.forEach((rotulo, index) => {
+        const opt = document.createElement('option');
+        opt.value = index;
+        opt.textContent = rotulo;
+        selectVideo.appendChild(opt);
+    });
+
+    function salvarEstado(dispararAviso = false) {
+        if (dispararAviso) {
+            estado.timestamp = Date.now();
+        }
+        localStorage.setItem('agencia_painel', JSON.stringify(estado));
+        atualizarInterface();
+    }
+
+    function gerarSenha(tipo) {
+        let codigo = '';
+        if (tipo === 'Normal') {
+            estado.contNormal++;
+            codigo = 'N-' + String(estado.contNormal).padStart(3, '0');
+        } else {
+            estado.contPref++;
+            codigo = 'P-' + String(estado.contPref).padStart(3, '0');
+        }
+
+        estado.fila.push({ senha: codigo, tipo: tipo });
+        salvarEstado(false);
+    }
+
+    function chamarProxima() {
+        if (estado.fila.length === 0) {
+            alert('Não há clientes aguardando na fila! Gere uma nova senha ao lado.');
+            return;
+        }
+
+        let indexChamada = estado.fila.findIndex(item => item.tipo === 'Preferencial');
+        if (indexChamada === -1) {
+            indexChamada = 0;
+        }
+
+        const proximo = estado.fila.splice(indexChamada, 1)[0];
+        const guiche = document.getElementById('select-guiche').value;
+
+        if (estado.atual) {
+            estado.historico.unshift(estado.atual);
+        }
+
+        estado.atual = {
+            senha: proximo.senha,
+            tipo: proximo.tipo,
+            guiche: guiche
+        };
+
+        salvarEstado(true);
+    }
+
+    function repetirChamada() {
+        if (!estado.atual) {
+            alert('Nenhuma senha foi chamada ainda.');
+            return;
+        }
+        estado.atual.guiche = document.getElementById('select-guiche').value;
+        salvarEstado(true);
+    }
+
+    function alterarVideoCliente(novoIndex) {
+        estado.videoIndex = Number(novoIndex) || 0;
+        salvarEstado(false);
+    }
+
+    function alternarSomCliente() {
+        estado.somAtivo = !estado.somAtivo;
+        salvarEstado(false);
+    }
+
+    function alternarTemaCliente() {
+        estado.tema = estado.tema === 'dark' ? 'light' : 'dark';
+        salvarEstado(false);
+    }
+
+    function alternarIdiomaCliente() {
+        estado.idioma = estado.idioma === 'pt' ? 'en' : 'pt';
+        salvarEstado(false);
+    }
+
+    function resetarSistema() {
+        if (confirm('Deseja realmente zerar todas as senhas e o histórico?')) {
+            estado = {
+                contNormal: 0,
+                contPref: 0,
+                fila: [],
+                atual: null,
+                historico: [],
+                tema: estado.tema,
+                idioma: estado.idioma,
+                somAtivo: estado.somAtivo,
+                videoIndex: estado.videoIndex,
+                timestamp: Date.now()
+            };
+            salvarEstado(false);
+        }
+    }
+
+    function atualizarInterface() {
+        document.getElementById('senha-em-atendimento').innerText = estado.atual ? estado.atual.senha : '---';
+        selectVideo.value = String(estado.videoIndex);
+
+        const lista = document.getElementById('lista-fila');
+        document.getElementById('qtd-fila').innerText = estado.fila.length;
+        lista.innerHTML = '';
+
+        if (estado.fila.length === 0) {
+            lista.innerHTML = '<li style="color: #94a3b8; justify-content: center;">Nenhuma senha na fila</li>';
+        } else {
+            estado.fila.forEach(item => {
+                const li = document.createElement('li');
+                const badgeClass = item.tipo === 'Preferencial' ? 'badge-pref' : 'badge-norm';
+                li.innerHTML = `<strong>${item.senha}</strong> <span class="${badgeClass}">${item.tipo}</span>`;
+                lista.appendChild(li);
+            });
+        }
+
+        const btnSom = document.getElementById('btn-ctrl-som');
+        const btnTema = document.getElementById('btn-ctrl-tema');
+        const btnIdioma = document.getElementById('btn-ctrl-idioma');
+        const resumo = document.getElementById('resumo-estado-cliente');
+
+        const isSomOn = Boolean(estado.somAtivo);
+        const isDark = estado.tema === 'dark';
+        const isEn = estado.idioma === 'en';
+
+        btnSom.innerText = isSomOn ? '🔇 Desativar Som no Cliente' : '🔊 Ativar Som no Cliente';
+        btnSom.classList.toggle('ativo', isSomOn);
+
+        btnTema.innerText = isDark ? '☀️ Ativar Modo Claro no Cliente' : '🌙 Ativar Modo Escuro no Cliente';
+        btnTema.classList.toggle('ativo', isDark);
+
+        btnIdioma.innerText = isEn ? '🇧🇷 Mudar Texto para Português' : '🇺🇸 Mudar Texto para Inglês';
+        btnIdioma.classList.toggle('ativo', isEn);
+
+        const videoNome = opcoesVideos[estado.videoIndex] || opcoesVideos[0];
+        resumo.innerText = `Estado atual do cliente: ${isSomOn ? 'Som Ativado' : 'Som Desativado'} | ${isDark ? 'Tema Escuro' : 'Tema Claro'} | ${isEn ? 'Idioma Inglês' : 'Idioma Português'} | Vídeo: ${videoNome}`;
+    }
+
+    atualizarInterface();
+</script>
+
+</body>
+</html>
