@@ -1,0 +1,1 @@
+Sistema web em HTML, CSS e JavaScript puro para gerenciamento de senhas em guichês de atendimento e exibição de painel ao cliente com vídeos promocionais de destinos turísticos. A comunicação entre o painel do funcionário e a tela do cliente ocorre em tempo real pelo navegador usando localStorage e o evento storage, sem necessidade de backend ou banco de dados.
