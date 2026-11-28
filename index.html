@@ -330,6 +330,7 @@
 
     <script>
         // --- 1. ARRAY EXPANSÍVEL DE VÍDEOS LOCAIS ---
+        // Ajuste o caminho conforme a pasta onde os vídeos estão no repositório (ex.: "assets/Paris.mp4" ou "../assets/Paris.mp4")
         const destinosVideos = [
             {
                 arquivo: "Paris.mp4",
@@ -354,13 +355,68 @@
             }
         ];
 
-        // --- 2. DICIONÁRIO DE TRADUÇÕES (PT / EN) ---
+        // --- 2. DICIONÁRIO DE TRADUÇÕES E PRONÚNCIA (PT / EN) ---
         let idiomaAtual = 'pt';
         let temaAtual = 'light';
         let somHabilitadoPeloAtendente = false;
         let audioCtxDesbloqueado = false;
         let videoAtual = 0;
         let ultimoTimestamp = null;
+
+        function numeroPorExtensoEn(valor) {
+            const num = parseInt(valor, 10);
+            if (Number.isNaN(num)) return String(valor);
+            if (num === 0) return "zero";
+
+            const unidades = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+            const especiais = [
+                "ten", "eleven", "twelve", "thirteen", "fourteen",
+                "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"
+            ];
+            const dezenas = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+            function converterMenorQueMil(n) {
+                let partes = [];
+                if (n >= 100) {
+                    partes.push(`${unidades[Math.floor(n / 100)]} hundred`);
+                    n %= 100;
+                }
+                if (n >= 20) {
+                    const d = dezenas[Math.floor(n / 10)];
+                    const u = unidades[n % 10];
+                    partes.push(u ? `${d} ${u}` : d);
+                } else if (n >= 10) {
+                    partes.push(especiais[n - 10]);
+                } else if (n > 0) {
+                    partes.push(unidades[n]);
+                }
+                return partes.join(" ");
+            }
+
+            let partesTotais = [];
+            let restante = num;
+            if (restante >= 1000) {
+                partesTotais.push(`${converterMenorQueMil(Math.floor(restante / 1000))} thousand`);
+                restante %= 1000;
+            }
+            if (restante > 0) {
+                partesTotais.push(converterMenorQueMil(restante));
+            }
+            return partesTotais.join(" ");
+        }
+
+        function formatarSenhaParaFala(senha, lang) {
+            const [prefixo, numero] = String(senha).split("-");
+            if (!numero) return String(senha).replace("-", " ");
+
+            if (lang === "en") {
+                const letra = prefixo === "P" ? "P" : "N";
+                return `${letra}, ${numeroPorExtensoEn(numero)}`;
+            }
+
+            const numLimpo = parseInt(numero, 10);
+            return `${prefixo} ${Number.isNaN(numLimpo) ? numero : numLimpo}`;
+        }
 
         const traducoes = {
             pt: {
@@ -375,7 +431,11 @@
                 Preferencial: "Preferencial",
                 fileMissing: "Arquivo de vídeo não encontrado:",
                 speechLocale: "pt-BR",
-                speechTemplate: (senha, guiche) => `Senha ${senha.replace('-', ' ')}, Guichê ${Number(guiche) || guiche}`
+                speechTemplate: (senha, guiche) => {
+                    const gNum = parseInt(guiche, 10);
+                    const guicheFalado = Number.isNaN(gNum) ? guiche : gNum;
+                    return `Senha ${formatarSenhaParaFala(senha, "pt")}, Guichê ${guicheFalado}`;
+                }
             },
             en: {
                 brand: "✈️ Sem Fronteiras",
@@ -389,7 +449,11 @@
                 Preferencial: "Priority",
                 fileMissing: "Video file not found:",
                 speechLocale: "en-US",
-                speechTemplate: (senha, guiche) => `Ticket ${senha.replace('-', ' ')}, Counter ${Number(guiche) || guiche}`
+                speechTemplate: (senha, guiche) => {
+                    const gNum = parseInt(guiche, 10);
+                    const guicheFalado = Number.isNaN(gNum) ? guiche : numeroPorExtensoEn(gNum);
+                    return `Ticket ${formatarSenhaParaFala(senha, "en")}, Counter ${guicheFalado}`;
+                }
             }
         };
 
@@ -480,22 +544,48 @@
         atualizarRelogio();
 
         // --- 6. ÁUDIO DE NOTIFICAÇÃO E LEITURA POR VOZ ---
+        let vozesDisponiveis = [];
+
+        function carregarVozes() {
+            if ('speechSynthesis' in window) {
+                vozesDisponiveis = window.speechSynthesis.getVoices();
+            }
+        }
+
+        carregarVozes();
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = carregarVozes;
+        }
+
         document.addEventListener('click', () => {
             audioCtxDesbloqueado = true;
+            carregarVozes();
         });
+
+        function escolherVozPorIdioma(locale) {
+            if (!vozesDisponiveis.length) carregarVozes();
+            const prefixoIdioma = locale.slice(0, 2).toLowerCase();
+
+            return (
+                vozesDisponiveis.find(v => v.lang.toLowerCase() === locale.toLowerCase()) ||
+                vozesDisponiveis.find(v => v.lang.toLowerCase().startsWith(prefixoIdioma)) ||
+                null
+            );
+        }
 
         function falarChamada(senha, guiche) {
             if (!somHabilitadoPeloAtendente || !('speechSynthesis' in window)) return;
             try {
                 const t = traducoes[idiomaAtual];
-                const utterance = new SpeechSynthesisUtterance(t.speechTemplate(senha, guiche));
+                const textoFalado = t.speechTemplate(senha, guiche);
+                const utterance = new SpeechSynthesisUtterance(textoFalado);
                 utterance.lang = t.speechLocale;
                 utterance.rate = 0.95;
 
-                const vozes = window.speechSynthesis.getVoices();
-                const vozCorrespondente = vozes.find(v => v.lang.toLowerCase().startsWith(t.speechLocale.slice(0, 2).toLowerCase()));
-                if (vozCorrespondente) {
-                    utterance.voice = vozCorrespondente;
+                const voz = escolherVozPorIdioma(t.speechLocale);
+                if (voz) {
+                    utterance.voice = voz;
+                    utterance.lang = voz.lang;
                 }
 
                 window.speechSynthesis.cancel();
